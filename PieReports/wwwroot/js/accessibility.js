@@ -268,10 +268,23 @@
                 }
             }
 
-            /* --- 1.3.5 / usability: surface the right mobile keyboard ---- */
+            /* --- 1.3.5 / usability: surface the right mobile keyboard ----
+               Only ever promote a field to the numeric keypad when it really is
+               digits-only. The list used to end with `code$`, which matched the
+               CAPTCHA field (id "txtCaptcha", name "CaptchaCode" -> the joined
+               string ends in "code"). That put a digits-only keypad in front of
+               a challenge made of letters AND digits, so on a phone the letters
+               were impossible to type and sign-in was blocked outright.
+
+               `code$` is dropped: nothing else in the portal depended on it -
+               the mobile and OTP fields match on their own tokens - and it is
+               wrong by nature, because account_code, client_code and the like
+               are alphanumeric too. The explicit captcha guard stays as a
+               backstop in case the list grows again. */
             if (type === 'text' && !control.getAttribute('inputmode')) {
                 var idName = (control.id + ' ' + control.name).toLowerCase();
-                if (/otp|pin|pincode|mobile|phone|amount|qty|quantity|code$/.test(idName)) {
+                var digitsOnly = /otp|pin|pincode|mobile|phone|amount|qty|quantity/.test(idName);
+                if (digitsOnly && !/captcha/.test(idName)) {
                     control.setAttribute('inputmode', 'numeric');
                 }
             }

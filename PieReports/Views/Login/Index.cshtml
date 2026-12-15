@@ -216,7 +216,18 @@
                                                     </button>
 
                                                     <label for="txtCaptcha" class="a11y-visually-hidden">Please enter Captcha</label>
-                                                    @Html.TextBoxFor(m => m.CaptchaCode, new { autocomplete = "off", @type = "text", @placeholder = "Please enter Captcha.", @maxlength = "4", @id = "txtCaptcha", @class = "ml-1 form-control", @aria_describedby = "captchaHint", @required = "", @aria_required = "true" })
+                                                    @* Mobile keyboard behaviour, stated explicitly rather than
+                                                       left to be inferred:
+                                                         inputmode="text"   - the challenge is letters AND digits, so
+                                                                              a digits-only keypad makes it impossible
+                                                                              to answer on a phone. Setting it here also
+                                                                              stops accessibility.js promoting the field
+                                                                              to inputmode="numeric".
+                                                         autocapitalize/autocorrect/spellcheck - the code is compared
+                                                                              case-sensitively in LoginController, so a
+                                                                              phone capitalising the first character or
+                                                                              "correcting" the word breaks a valid answer. *@
+                                                    @Html.TextBoxFor(m => m.CaptchaCode, new { autocomplete = "off", @type = "text", @inputmode = "text", @autocapitalize = "off", @autocorrect = "off", @spellcheck = "false", @placeholder = "Please enter Captcha.", @maxlength = "4", @id = "txtCaptcha", @class = "ml-1 form-control", @aria_describedby = "captchaHint", @required = "", @aria_required = "true" })
                                                     @* 3.3.2 Labels or Instructions — state the
                                                        format constraint before submission. *@
                                                     <p id="captchaHint" class="a11y-visually-hidden">Four characters, letters and digits.</p>
